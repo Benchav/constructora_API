@@ -1,0 +1,183 @@
+openapi: 3.0.0
+info:
+  title: Constructora ERP In-Memory API
+  description: API RESTful en memoria para simular los endpoints del frontend Constructora ERP.
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000/api
+    description: Servidor Local
+
+tags:
+  - name: Autenticación
+    description: Inicio de Sesión
+  - name: Usuarios
+    description: Gestión de Usuarios (CRUD)
+
+paths:
+  /auth/login:
+    post:
+      tags:
+        - Autenticación
+      summary: Iniciar Sesión de Usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - username
+                - password
+              properties:
+                username:
+                  type: string
+                  example: ceo
+                password:
+                  type: string
+                  example: 123
+      responses:
+        '200':
+          description: Inicio de sesión exitoso. Retorna datos del usuario (sin contraseña).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioResponse'
+        '400':
+          description: Campos faltantes.
+        '401':
+          description: Credenciales inválidas.
+
+  /users:
+    get:
+      tags:
+        - Usuarios
+      summary: Obtener la lista de usuarios
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: string
+          description: Término de búsqueda para filtrar por nombre o username.
+      responses:
+        '200':
+          description: Lista de usuarios.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UsuarioResponse'
+    post:
+      tags:
+        - Usuarios
+      summary: Crear un nuevo usuario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioCreate'
+      responses:
+        '201':
+          description: Usuario creado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioResponse'
+        '400':
+          description: Faltan campos requeridos.
+
+  /users/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        description: ID numérico del usuario
+    put:
+      tags:
+        - Usuarios
+      summary: Actualizar un usuario existente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioUpdate'
+      responses:
+        '200':
+          description: Usuario actualizado exitosamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioResponse'
+        '400':
+          description: Faltan campos requeridos.
+        '404':
+          description: Usuario no encontrado.
+    delete:
+      tags:
+        - Usuarios
+      summary: Eliminar un usuario por ID
+      responses:
+        '204':
+          description: Usuario eliminado exitosamente.
+        '404':
+          description: Usuario no encontrado.
+
+components:
+  schemas:
+    UsuarioResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        nombre:
+          type: string
+          example: Ana Martínez
+        rol:
+          type: string
+          example: CEO
+        username:
+          type: string
+          example: ceo
+        proyectoAsignadoId:
+          type: integer
+          nullable: true
+          example: 100
+    UsuarioCreate:
+      type: object
+      required:
+        - nombre
+        - rol
+        - username
+        - password
+      properties:
+        nombre:
+          type: string
+          example: Nuevo Usuario
+        rol:
+          type: string
+          example: Jefe de Obra
+        username:
+          type: string
+          example: nuevo.jefe
+        password:
+          type: string
+          format: password
+          example: mi-clave-segura
+        proyectoAsignadoId:
+          type: integer
+          nullable: true
+          description: Opcional. ID del proyecto asignado.
+          example: 100
+    UsuarioUpdate:
+      allOf:
+        - $ref: '#/components/schemas/UsuarioCreate'
+      properties:
+        password:
+          description: Dejar vacío para no cambiar la contraseña.
+          example: ""
+          required: false
